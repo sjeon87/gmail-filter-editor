@@ -2,19 +2,22 @@ const { writeFileSync } = require("fs");
 const { chromium } = require("playwright");
 
 const PATHS = ["/", "/help", "/privacy", "/nowhere"];
+const BASE_URL = (process.argv[2] || "http://localhost:3000").replace(
+  /\/+$/,
+  "",
+);
 
 let pathRef;
 const handleConsoleMsg = (consoleMsg) => {
   const SRC_PATTERN = /Note (also )?that '(.+?)' was not explicitly set/;
-  const INLINE_STYLE_PATTERN =
-    "Refused to apply inline style because it violates the following Content Security Policy directive";
-  const SCRIPT_URL_PATTERN = /Refused to load the script '(.+?)' because/;
+  const INLINE_STYLE_PATTERN = /(?:Refused to apply|Applying) inline style/;
+  const SCRIPT_URL_PATTERN = /(?:Refused to load|Loading) the script '(.+?)'/;
   const SCRIPT_HASH_PATTERN = /a hash \(('.+?')\)/;
 
   const text = consoleMsg.text();
 
   const srcMatch = text.match(SRC_PATTERN);
-  const inlineStyleMatch = text.startsWith(INLINE_STYLE_PATTERN);
+  const inlineStyleMatch = INLINE_STYLE_PATTERN.test(text);
   if (!srcMatch && !inlineStyleMatch) return;
   // const src = srcMatch[2];
   const src = "default-src"; // Always use default-src for simplicity
@@ -121,10 +124,15 @@ async function main() {
         "https://accounts.google.com",
         "https://content.googleapis.com",
         "https://gmail.googleapis.com",
-        "https://content-gmail.googleapis.com/",
+        "https://content-gmail.googleapis.com",
       ];
     }
-    await page.goto(`http://localhost:3000${path}`);
+    const response = await page.goto(`${BASE_URL}${path}`);
+    if (path !== "/nowhere" && (!response || response.status() !== 200)) {
+      throw new Error(
+        `Unexpected HTTP status ${response ? response.status() : "none"} for ${BASE_URL}${path}`,
+      );
+    }
     for (const key in pathRef) {
       pathRef[key] = Array.from(new Set(pathRef[key]));
     }
@@ -133,6 +141,13 @@ async function main() {
   await page.close();
   await context.close();
   await browser.close();
+
+  const rootHashes = hashes["/"]?.["default-src"] ?? [];
+  if (!rootHashes.some((item) => item.startsWith("'sha256-"))) {
+    throw new Error(
+      `No inline CSP hashes collected for ${BASE_URL}/; refusing to overwrite cf-worker/src/index.js`,
+    );
+  }
 
   buildCloudflareWorker(hashes);
 }
