@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
 import Script from "next/script";
+import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,7 +15,12 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Gmail Filter Editor",
-  description: "Edit your Gmail filters even on mobile",
+  description: "View, create, duplicate, and manage Gmail filters on mobile and desktop.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -26,12 +31,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased p-[8px]`}
+        className={`${geistSans.variable} ${geistMono.variable} min-h-dvh bg-surface text-ink antialiased font-sans flex flex-col`}
       >
-        <Script
-          src="https://apis.google.com/js/api.js"
-          strategy="beforeInteractive"
-        />
         <Script
           src="https://accounts.google.com/gsi/client"
           strategy="beforeInteractive"
