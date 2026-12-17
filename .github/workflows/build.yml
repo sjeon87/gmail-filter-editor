@@ -2,29 +2,42 @@ name: Build Next.js app
 
 on:
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     environment: build
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: "lts/*"
+          cache: "npm"
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Create .env file
         run: |
           echo "NEXT_PUBLIC_GCP_API_KEY=${{ secrets.GCP_API_KEY }}" > .env
           echo "NEXT_PUBLIC_GCP_CLIENT_ID=${{ secrets.GCP_CLIENT_ID }}" >> .env
       - name: Run build
         run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Update CSP hashes
+        run: npm run csp
       - name: Commit and push changes
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add docs
-          git commit -m "Automated build and deployment" || echo "No changes to commit"
-          git push
+          git add docs cf-worker/src/index.js
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Automated build and CSP update"
+            git push
+          fi
