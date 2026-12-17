@@ -190,7 +190,10 @@ async function main() {
 
   let browser;
   try {
-    browser = await chromium.launch();
+    const launchOptions = process.env.PLAYWRIGHT_CHANNEL
+      ? { channel: process.env.PLAYWRIGHT_CHANNEL }
+      : {};
+    browser = await chromium.launch(launchOptions);
     const context = await browser.newContext();
     const page = await context.newPage();
 

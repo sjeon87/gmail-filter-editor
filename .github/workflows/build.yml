@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build:
     if: github.event_name == 'workflow_dispatch' || github.actor != 'github-actions[bot]'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     environment: build
     steps:
       - name: Checkout repository
@@ -40,9 +40,9 @@ jobs:
           echo "NEXT_PUBLIC_GCP_CLIENT_ID=${{ secrets.GCP_CLIENT_ID }}" >> .env
       - name: Run build
         run: npm run build
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
       - name: Update CSP hashes
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
         run: npm run csp
       - name: Commit and push changes
         run: |
