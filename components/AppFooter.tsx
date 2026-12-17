@@ -16,7 +16,7 @@ export function AppFooter() {
             Privacy Policy
           </a>
           <a
-            href="https://github.com/somidad/gmail-filter-editor"
+            href="https://github.com/sjeon87/gmail-filter-editor"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-ink transition-colors"
@@ -24,7 +24,7 @@ export function AppFooter() {
             GitHub
           </a>
           <a
-            href="https://buymeacoffee.com/somidad"
+            href="https://buymeacoffee.com/lungo"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-ink transition-colors"

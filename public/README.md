@@ -24,4 +24,4 @@
 
 ### Support me
 
-If you feel this is useful, please consider [supporting me](https://buymeacoffee.com/somidad)
+If you feel this is useful, please consider [supporting me](https://buymeacoffee.com/lungo)
