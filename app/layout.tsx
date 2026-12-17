@@ -14,8 +14,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Gmail Filter Editor",
-  description: "View, create, duplicate, and manage Gmail filters on mobile and desktop.",
+  metadataBase: new URL("https://gfilter.app"),
+  title: {
+    default: "Gmail Filter Editor",
+    template: "%s | Gmail Filter Editor",
+  },
+  description:
+    "View, create, duplicate, and manage Gmail filters on mobile and desktop.",
 };
 
 export const viewport: Viewport = {
